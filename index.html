@@ -69,7 +69,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .empty button{margin-top:10px;background:var(--blue);color:#fff;border:0;border-radius:8px;padding:10px 16px}
 .alphabet-list{display:grid;gap:10px}.alpha-group{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:14px 18px}.alpha-group h2{font:700 24px var(--slab);color:var(--accent);margin:0 0 8px}.alpha-item{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.alpha-item:first-of-type{border-top:0}.alpha-item button{flex:1;text-align:left;background:transparent;border:0;padding:0;color:var(--fg);font:500 17px/1.4 var(--slab)}.alpha-item button:hover{text-decoration:underline;color:var(--accent)}.alpha-date{white-space:nowrap;color:var(--muted);font-size:14px;min-width:105px}.places details{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 18px;margin-bottom:10px}
 .places summary{font:500 19px var(--slab);cursor:pointer}.places summary small{color:var(--muted);font:400 15px var(--sans);margin-left:8px}
-.places p{margin:10px 0 0;white-space:pre-line;max-width:75ch}
+.places p{margin:10px 0 0;white-space:pre-line;max-width:75ch}.places .place-body{padding-top:2px}.places .place-body p+p{margin-top:12px}.places details[open]{padding-bottom:16px}
 @media(max-width:760px){.banner{padding:22px 18px 0}.top,.cols{grid-template-columns:1fr}.sheet{max-width:240px}.sheet .num{font-size:88px}.cta.ghost{margin:10px 0 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -180,8 +180,21 @@ function alphabet(){
  v.dataset.ready='1';
 }
 function places(){
- const v=$('placesView');if(v.children.length)return;
- P.forEach(x=>{const d=el('details');const s=el('summary',null,x.h);if(x.y)s.append(el('small',null,x.y));d.append(s,el('p',null,x.t));v.append(d)})}
+ const v=$('placesView');
+ v.replaceChildren();
+ if(!Array.isArray(P)||P.length===0){v.append(el('p','empty','Матеріали розділу поки що відсутні.'));return}
+ P.forEach((x,index)=>{
+  const d=el('details','place-card');
+  d.dataset.index=String(index);
+  const summary=el('summary',null,x.h||'Без назви');
+  if(x.y)summary.append(el('small',null,String(x.y)));
+  const body=el('div','place-body');
+  const paragraphs=String(x.t||'').split(/\n{2,}/);
+  paragraphs.forEach(part=>{if(part.trim())body.append(el('p',null,part.trim()))});
+  d.append(summary,body);
+  v.append(d);
+ });
+}
 function draw(){chips();grid();panel()}
 function route(){
  const h=location.hash.slice(1),m=/^calendar-(\d\d)-(\d\d)$/.exec(h);
@@ -196,6 +209,13 @@ function route(){
  if(m){const mm=+m[1]-1,dd=+m[2];if(mm>=0&&mm<12&&dd>=1&&dd<=DIM[mm]){st.m=mm;st.d=dd}}
  else if(!st.d){st.m=Math.floor(nk/100);st.d=nk%100}
  draw()}
+document.querySelectorAll('.seg a').forEach(link=>{
+ link.addEventListener('click',event=>{
+  event.preventDefault();
+  const target=link.getAttribute('href');
+  if(location.hash===target){route()}else{location.hash=target}
+ });
+});
 addEventListener('hashchange',route);
 banner();route();
 </script>
