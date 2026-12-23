@@ -156,10 +156,14 @@ function panel(){
   const b=el('button',null,'Перейти до найближчої дати');b.type='button';
   b.onclick=()=>{const k=keys.find(k=>k>key(st.m,st.d))||keys[0];location.hash='calendar-'+pad(Math.floor(k/100)+1)+'-'+pad(k%100)};w.append(b);p.append(w);return}
  l.forEach(e=>{const a=el('article','ev-i');const h=el('div');
-  h.append(el('span','yr',e.y||''),el('span','tag',lab(e)));a.append(h,el('h3',null,e.h));
+  h.append(el('span','yr',e.y||''),el('span','tag',lab(e)));a.append(h,el('h3',null,sentenceCase(e.h)));
   if(e.b)a.append(el('p',null,e.b));p.append(a)})}
+function sentenceCase(s){
+ return s.replace(/^(\s*\d{1,2}\s+[А-ЯІЇЄҐа-яіїєґ’']+\s*[–—-]\s*)?([а-яіїєґ])/u,(m,prefix='',letter)=>prefix+letter.toLocaleUpperCase('uk'));
+}
 function alphaLabel(e){
- return e.h.replace(/^\s*\d{1,2}\s+[А-ЯІЇЄҐа-яіїєґ’']+\s*[–—-]\s*/iu,'').trim()||e.h.trim();
+ const label=e.h.replace(/^\s*\d{1,2}\s+[А-ЯІЇЄҐа-яіїєґ’']+\s*[–—-]\s*/iu,'').trim()||e.h.trim();
+ return sentenceCase(label);
 }
 function alphabet(){
  const v=$('alphabetView');if(v.dataset.ready==='1')return;
